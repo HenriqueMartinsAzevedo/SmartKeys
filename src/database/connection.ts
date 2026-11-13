@@ -1,4 +1,4 @@
-
+/* */
 import * as SQLite from 'expo-sqlite';
 
 let database: Promise<SQLite.SQLiteDatabase> | null = null;

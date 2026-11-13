@@ -1,4 +1,4 @@
-
+/*Base de dados fictícia */
 import { getDatabase } from './connection';
 
 export async function inserirDadosTeste(
