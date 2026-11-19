@@ -49,3 +49,14 @@ export async function listarChavesDisponiveis() {
        AND ativo = 1`
   );
 }
+
+export async function buscarChavePorQRCode(codigo: string) {
+  const db = await getDatabase();
+
+  return await db.getFirstAsync(
+    `SELECT * FROM chaves
+     WHERE qr_code = ?
+       AND ativo = 1`,
+    codigo
+  );
+}
