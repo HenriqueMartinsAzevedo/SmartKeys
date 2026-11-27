@@ -53,25 +53,26 @@ export default function Historico() {
     if (!inicio || !fim || inicio > fim) {
       Alert.alert('Atenção', 'Informe datas válidas. A data inicial deve ser anterior à final.');
       return;
-    }
+   
+}
 
-    const formatoBanco = (data: Date, final: boolean) => {
-      const ano = data.getFullYear();
-      const mes = String(data.getMonth() + 1).padStart(2, '0');
-      const dia = String(data.getDate()).padStart(2, '0');
+const inicioBanco = inicio.toISOString();
 
-      return final
-        ? `${ano}-${mes}-${dia}T23:59:59.999`
-        : `${ano}-${mes}-${dia}T00:00:00.000`;
-    };
+const proximoDia = new Date(
+  fim.getFullYear(),
+  fim.getMonth(),
+  fim.getDate() + 1
+);
+
+const fimBanco = proximoDia.toISOString();
 
     setCarregando(true);
 
     try {
       const resultado = await buscarHistorico(
-        formatoBanco(inicio, false),
-        formatoBanco(fim, true)
-      );
+  	inicioBanco,
+  	fimBanco
+	);
 
       if (resultado.sucesso) {
         setMovimentacoes(resultado.dados as any[]);

@@ -16,12 +16,21 @@ export default function Home() {
     perfil: string;
   }>();
 
-  function abrirLeitor() {
+    function abrirLeitor() {
     router.push({
       pathname: '/QRcode',
       params: {
         servidorId,
         nome,
+        perfil,
+      },
+    });
+  }
+
+  function abrirHistorico() {
+    router.push({
+      pathname: '/historico',
+      params: {
         perfil,
       },
     });
@@ -62,21 +71,18 @@ export default function Home() {
         </Text>
       </TouchableOpacity>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>Histórico de movimentações</Text>
-        <Text style={styles.cardDescricao}>
-          Consultar registros de retiradas e devoluções.
-        </Text>
-        <Text style={styles.emBreve}>Em desenvolvimento</Text>
-      </View>
+      <TouchableOpacity
+  style={styles.card}
+  onPress={abrirHistorico}
+>
+  <Text style={styles.cardTitulo}>
+    Histórico de movimentações
+  </Text>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitulo}>Relatórios</Text>
-        <Text style={styles.cardDescricao}>
-          Consultar e gerar relatórios das movimentações.
-        </Text>
-        <Text style={styles.emBreve}>Em desenvolvimento</Text>
-      </View>
+  <Text style={styles.cardDescricao}>
+    Consultar registros de retiradas e devoluções.
+  </Text>
+</TouchableOpacity>
 
       <TouchableOpacity
         style={styles.botaoSair}
@@ -166,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginTop: 15,
-    marginBottom: 20,
+   marginBottom: 20,
   },
   textoBotaoSair: {
     color: '#FFFFFF',

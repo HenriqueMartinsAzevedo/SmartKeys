@@ -1,6 +1,5 @@
-
 import { Redirect } from 'expo-router';
 
 export default function Index() {
-  return <Redirect href="/teste-integrante4" />;
+  return <Redirect href="/login" />;
 }

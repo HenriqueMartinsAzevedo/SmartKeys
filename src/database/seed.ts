@@ -4,6 +4,19 @@ import { getDatabase } from './connection';
 export async function inserirDadosTeste(
   hashTeste: string
 ) {
+
+export async function atualizarSenhasContasTeste(
+  hashTeste: string
+) {
+  const db = await getDatabase();
+
+  await db.runAsync(
+    `UPDATE servidores
+     SET senha_hash = ?
+     WHERE matricula IN ('1001', '1002', '1003')`,
+    hashTeste
+  );
+}
   const db = await getDatabase();
 
   await db.withExclusiveTransactionAsync(async (tx) => {

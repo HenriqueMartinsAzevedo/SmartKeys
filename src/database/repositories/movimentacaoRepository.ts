@@ -85,7 +85,7 @@ export async function consultarHistorico(
      LEFT JOIN servidores r
        ON mr.servidor_executor_id = r.id
      WHERE m.data_hora >= ?
-       AND m.data_hora <= ?
+       AND m.data_hora < ?
      ORDER BY m.data_hora ASC`,
     dataInicial,
     dataFinal
