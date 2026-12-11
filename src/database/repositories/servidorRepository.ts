@@ -69,3 +69,26 @@ export async function atualizarServidor(
 
   
 }
+
+export interface ServidorAutenticacao {
+  id: number;
+  matricula: string;
+  nome_completo: string;
+  senha_hash: string;
+  perfil: 'servidor' | 'ti';
+  ativo: number;
+}
+
+export async function buscarServidorPorMatricula(
+  matricula: string
+): Promise<ServidorAutenticacao | null> {
+  const db = await getDatabase();
+
+  return await db.getFirstAsync<ServidorAutenticacao>(
+    `SELECT id, matricula, nome_completo,
+            senha_hash, perfil, ativo
+     FROM servidores
+     WHERE matricula = ?`,
+    matricula
+  );
+}

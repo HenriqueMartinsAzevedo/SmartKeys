@@ -4,17 +4,14 @@ import { View, Text, StyleSheet, Button } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 
 interface LeitorQRProps {
-  codigoEsperado: string;
-  onValidado: (codigoLido: string) => void;
+  onCodigoLido: (codigo: string) => void;
 }
 
 export default function LeitorQR({
-  codigoEsperado,
-  onValidado,
+  onCodigoLido,
 }: LeitorQRProps) {
   const [permission, requestPermission] = useCameraPermissions();
   const [leituraRealizada, setLeituraRealizada] = useState(false);
-  const [mensagem, setMensagem] = useState('Aponte a câmera para o QR Code.');
 
   if (!permission) {
     return <Text>Verificando permissão da câmera...</Text>;
@@ -35,13 +32,7 @@ export default function LeitorQR({
     if (leituraRealizada) return;
 
     setLeituraRealizada(true);
-
-    if (data === codigoEsperado) {
-      setMensagem('QR Code correto! Chave validada.');
-      onValidado(data);
-    } else {
-      setMensagem('QR Code incorreto! Selecione o QR Code da chave correta.');
-    }
+    onCodigoLido(data);
   }
 
   return (
@@ -55,15 +46,14 @@ export default function LeitorQR({
         onBarcodeScanned={leituraRealizada ? undefined : lerQR}
       />
 
-      <Text style={styles.texto}>{mensagem}</Text>
+      <Text style={styles.texto}>
+        Aponte a câmera para o QR Code da chave.
+      </Text>
 
       {leituraRealizada && (
         <Button
-          title="Tentar novamente"
-          onPress={() => {
-            setLeituraRealizada(false);
-            setMensagem('Aponte a câmera para o QR Code.');
-          }}
+          title="Ler outro QR Code"
+          onPress={() => setLeituraRealizada(false)}
         />
       )}
     </View>
@@ -97,3 +87,4 @@ const styles = StyleSheet.create({
     marginVertical: 20,
   },
 });
+

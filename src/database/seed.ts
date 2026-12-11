@@ -7,7 +7,6 @@ export async function inserirDadosTeste(
   const db = await getDatabase();
 
   await db.withExclusiveTransactionAsync(async (tx) => {
-
     const servidores = [
       ['1001', 'João Silva', 'joao@ifpi.edu.br', 'servidor'],
       ['1002', 'Maria Santos', 'maria@ifpi.edu.br', 'servidor'],
@@ -46,6 +45,18 @@ export async function inserirDadosTeste(
         chave[2]
       );
     }
-
   });
+}
+
+export async function atualizarSenhasContasTeste(
+  hashTeste: string
+) {
+  const db = await getDatabase();
+
+  await db.runAsync(
+    `UPDATE servidores
+     SET senha_hash = ?
+     WHERE matricula IN ('1001', '1002', '1003')`,
+    hashTeste
+  );
 }
