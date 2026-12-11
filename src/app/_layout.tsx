@@ -5,7 +5,10 @@ import { View, Text, ActivityIndicator } from 'react-native';
 
 import { inicializarBanco } from '../database';
 import { listarServidores } from '../database/repositories/servidorRepository';
-import { inserirDadosTeste } from '../database/seed';
+import {
+  inserirDadosTeste,
+  atualizarSenhasContasTeste,
+} from '../database/seed';
 import { gerarHashSenha } from '../services/senhaService';
 
 export default function Layout() {
@@ -18,14 +21,11 @@ export default function Layout() {
         await inicializarBanco();
 
         const servidores = await listarServidores();
+	const hashTeste = await gerarHashSenha('12345678');
 
-        if (servidores.length === 0) {
-          const hashTeste = await gerarHashSenha(
-            'IFPI2026@password'
-          );
+    await inserirDadosTeste(hashTeste);
+	await atualizarSenhasContasTeste(hashTeste);
 
-          await inserirDadosTeste(hashTeste);
-        }
       } catch (error) {
         console.error('Erro ao inicializar banco:', error);
         setErro('Não foi possível inicializar o banco de dados.');

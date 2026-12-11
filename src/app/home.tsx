@@ -28,13 +28,17 @@ export default function Home() {
   }
 
   function abrirHistorico() {
-    router.push({
-      pathname: '/historico',
-      params: {
-        perfil,
-      },
-    });
-  }
+  router.push({
+    pathname: '/historico',
+    params: {
+      perfil,
+    },
+  });
+}
+
+function abrirQrCodes() {
+  router.push('/qrcodes');
+}
 
   function sair() {
     router.replace('/login');
@@ -71,7 +75,7 @@ export default function Home() {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
+     <TouchableOpacity
   style={styles.card}
   onPress={abrirHistorico}
 >
@@ -84,12 +88,27 @@ export default function Home() {
   </Text>
 </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.botaoSair}
-        onPress={sair}
-      >
-        <Text style={styles.textoBotaoSair}>Sair do sistema</Text>
-      </TouchableOpacity>
+{perfil === 'ti' && (
+  <TouchableOpacity
+    style={styles.card}
+    onPress={abrirQrCodes}
+  >
+    <Text style={styles.cardTitulo}>
+      Gerenciar QR Codes
+    </Text>
+
+    <Text style={styles.cardDescricao}>
+      Visualizar os QR Codes das chaves cadastradas.
+    </Text>
+  </TouchableOpacity>
+)}
+
+<TouchableOpacity
+  style={styles.botaoSair}
+  onPress={sair}
+>
+  <Text style={styles.textoBotaoSair}>Sair do sistema</Text>
+</TouchableOpacity>
     </ScrollView>
   );
 }
