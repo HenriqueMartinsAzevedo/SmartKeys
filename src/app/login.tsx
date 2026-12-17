@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { router } from 'expo-router';
 import { realizarLogin } from '../services/authService';
@@ -18,6 +19,7 @@ export default function Login() {
   const [senha, setSenha] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   async function entrar() {
     setMensagem('');
@@ -53,54 +55,73 @@ export default function Login() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <View style={styles.conteudo}>
-        <Text style={styles.logo}>SmartKeys</Text>
+      <ScrollView
+        contentContainerStyle={styles.scrollConteudo}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.conteudo}>
+          <Text style={styles.logo}>SmartKeys</Text>
 
-        <Text style={styles.instituicao}>
-          IFPI - Campus Pedro II
-        </Text>
+          <Text style={styles.instituicao}>
+            IFPI - Campus Pedro II
+          </Text>
 
-        <Text style={styles.titulo}>Acessar sistema</Text>
+          <Text style={styles.titulo}>Acessar sistema</Text>
 
-        <Text style={styles.label}>Matrícula</Text>
+          <Text style={styles.label}>Matrícula</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Digite sua matrícula"
-          value={matricula}
-          onChangeText={setMatricula}
-          keyboardType="numeric"
-          autoCapitalize="none"
-        />
+          <TextInput
+            style={styles.input}
+            placeholder="Digite sua matrícula"
+            value={matricula}
+            onChangeText={setMatricula}
+            keyboardType="numeric"
+            autoCapitalize="none"
+          />
 
-        <Text style={styles.label}>Senha</Text>
+          <Text style={styles.label}>Senha</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Digite sua senha"
-          value={senha}
-          onChangeText={setSenha}
-          secureTextEntry
-        />
+          <View style={styles.campoSenha}>
+            <TextInput
+              style={styles.inputSenha}
+              placeholder="Digite sua senha"
+              value={senha}
+              onChangeText={setSenha}
+              secureTextEntry={!mostrarSenha}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="password"
+            />
 
-        {mensagem !== '' && (
-          <Text style={styles.erro}>{mensagem}</Text>
-        )}
+            <TouchableOpacity
+              style={styles.botaoMostrar}
+              onPress={() => setMostrarSenha(!mostrarSenha)}
+            >
+              <Text style={styles.textoMostrar}>
+                {mostrarSenha ? 'Ocultar' : 'Mostrar'}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-        <TouchableOpacity
-          style={styles.botao}
-          onPress={entrar}
-          disabled={carregando}
-        >
-          {carregando ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.textoBotao}>Entrar</Text>
+          {mensagem !== '' && (
+            <Text style={styles.erro}>{mensagem}</Text>
           )}
-        </TouchableOpacity>
-      </View>
+
+          <TouchableOpacity
+            style={styles.botao}
+            onPress={entrar}
+            disabled={carregando}
+          >
+            {carregando ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.textoBotao}>Entrar</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -109,6 +130,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
+  },
+  scrollConteudo: {
+    flexGrow: 1,
     justifyContent: 'center',
     padding: 25,
   },
@@ -149,6 +173,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     marginBottom: 20,
     fontSize: 16,
+  },
+  campoSenha: {
+    height: 50,
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  inputSenha: {
+    flex: 1,
+    height: '100%',
+    paddingHorizontal: 12,
+    fontSize: 18,
+    color: '#222222',
+    textAlignVertical: 'center',
+  },
+  botaoMostrar: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  textoMostrar: {
+    color: '#2F9E41',
+    fontWeight: '600',
   },
   botao: {
     height: 50,

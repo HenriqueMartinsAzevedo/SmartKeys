@@ -4,11 +4,8 @@ import { Stack } from 'expo-router';
 import { View, Text, ActivityIndicator } from 'react-native';
 
 import { inicializarBanco } from '../database';
-import { listarServidores } from '../database/repositories/servidorRepository';
-import {
-  inserirDadosTeste,
-  atualizarSenhasContasTeste,
-} from '../database/seed';
+import { getDatabase } from '../database/connection';
+import { inserirDadosTeste } from '../database/seed';
 import { gerarHashSenha } from '../services/senhaService';
 
 export default function Layout() {
@@ -20,12 +17,17 @@ export default function Layout() {
       try {
         await inicializarBanco();
 
-        const servidores = await listarServidores();
-	const hashTeste = await gerarHashSenha('12345678');
+        const db = await getDatabase();
 
-    await inserirDadosTeste(hashTeste);
-	await atualizarSenhasContasTeste(hashTeste);
+        const resultado = await db.getFirstAsync<{ total: number }>(
+          'SELECT COUNT(*) AS total FROM servidores'
+        );
 
+        // Insere as contas de teste somente se o banco estiver vazio.
+        if (!resultado || resultado.total === 0) {
+          const hashTeste = await gerarHashSenha('12345678');
+          await inserirDadosTeste(hashTeste);
+        }
       } catch (error) {
         console.error('Erro ao inicializar banco:', error);
         setErro('Não foi possível inicializar o banco de dados.');
@@ -63,8 +65,5 @@ export default function Layout() {
     );
   }
 
-  return (
-    <Stack screenOptions={{ headerShown: false }} />
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }
-

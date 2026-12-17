@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 
 import { buscarServidorPorMatricula } from '../database/repositories/servidorRepository';
 import { validarSenha } from './senhaService';
@@ -74,6 +74,5 @@ export async function realizarLogin(
     };
   }
 }
-=======
-console.log("Hello World!");
->>>>>>> 816e277a47ba24e033e022e4c10f63eb77130df2
+
+

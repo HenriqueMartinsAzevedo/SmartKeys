@@ -64,6 +64,25 @@ export async function consultarHistorico(
 ) {
   const db = await getDatabase();
 
+  // Verifica quantas movimentações existem no banco.
+  const total = await db.getFirstAsync<{ total: number }>(
+    'SELECT COUNT(*) AS total FROM movimentacoes'
+  );
+
+  // Verifica quantas estão dentro do período informado.
+  const noPeriodo = await db.getFirstAsync<{ total: number }>(
+    `SELECT COUNT(*) AS total
+     FROM movimentacoes
+     WHERE data_hora >= ? AND data_hora < ?`,
+    dataInicial,
+    dataFinal
+  );
+
+  console.log('Total de movimentações:', total?.total);
+  console.log('Movimentações no período:', noPeriodo?.total);
+  console.log('Data inicial:', dataInicial);
+  console.log('Data final:', dataFinal);
+
   return await db.getAllAsync(
     `SELECT
        m.id,
@@ -92,6 +111,7 @@ export async function consultarHistorico(
   );
 }
 
+
 export async function devolverChave(
   chaveId: number,
   servidorId: number,
@@ -100,6 +120,7 @@ export async function devolverChave(
   const db = await getDatabase();
 
   await db.withExclusiveTransactionAsync(async (tx) => {
+    // Verifica se o servidor está ativo.
     const servidor = await tx.getFirstAsync<{ ativo: number }>(
       `SELECT ativo FROM servidores WHERE id = ?`,
       servidorId
@@ -109,6 +130,7 @@ export async function devolverChave(
       throw new Error('Servidor inexistente ou inativo.');
     }
 
+    // Verifica se a chave existe e se o QR Code corresponde.
     const chave = await tx.getFirstAsync<{
       status: string;
       qr_code: string;
@@ -130,13 +152,21 @@ export async function devolverChave(
       throw new Error('Esta chave não está em uso.');
     }
 
-    const retirada = await tx.getFirstAsync<{ id: number }>(
-      `SELECT r.id
+    // Localiza a retirada que ainda não possui devolução.
+    const retirada = await tx.getFirstAsync<{
+      id: number;
+      servidor_executor_id: number;
+      nome_completo: string;
+    }>(
+      `SELECT r.id, r.servidor_executor_id, s.nome_completo
        FROM movimentacoes r
+       INNER JOIN servidores s
+         ON r.servidor_executor_id = s.id
        WHERE r.chave_id = ?
          AND r.tipo = 'retirada'
          AND NOT EXISTS (
-           SELECT 1 FROM movimentacoes d
+           SELECT 1
+           FROM movimentacoes d
            WHERE d.retirada_id = r.id
          )
        ORDER BY r.data_hora DESC
@@ -145,9 +175,17 @@ export async function devolverChave(
     );
 
     if (!retirada) {
-      throw new Error('Não foi encontrada uma retirada em aberto.');
+      throw new Error('Não foi encontrada uma retirada pendente para esta chave.');
     }
 
+    // Somente quem retirou a chave pode devolvê-la.
+    if (retirada.servidor_executor_id !== servidorId) {
+      throw new Error(
+        `Esta chave foi retirada por ${retirada.nome_completo}. Somente esse servidor pode devolvê-la.`
+      );
+    }
+
+    // Registra a devolução vinculada à retirada.
     await tx.runAsync(
       `INSERT INTO movimentacoes
        (chave_id, tipo, servidor_executor_id, retirada_id, data_hora)
@@ -158,6 +196,7 @@ export async function devolverChave(
       new Date().toISOString()
     );
 
+    // Atualiza a situação da chave.
     await tx.runAsync(
       `UPDATE chaves
        SET status = 'disponivel',
